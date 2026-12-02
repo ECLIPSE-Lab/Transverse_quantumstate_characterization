@@ -8,7 +8,7 @@ The 2 x 2-binned runs (z35a) and the first data set are not used: their purity i
 
 Environment
   NPZ   folder with fast_<scan>_accurate_<run><end>.npz   (default ~/scratch/mems_15nov/probes/npz)
-  CODE  optional: fast_probe work copy of the reconstruction code; only oam_centre.py uses it, for a comparison
+  CODE  fast_probe work copy, for the corrected OAM sorter  (default ~/scratch/mems_13nov/research/fast_probe)
 
 API
   SCANS                     scan -> dict(area, V, role)   role: "vortex", "zero" (0 V, device in), "out" (retracted)
@@ -136,14 +136,16 @@ def remove_astigmatism(Q):
     return realspace(A * np.exp(-1j * (coef[1] * (x ** 2 - y ** 2) + 2 * coef[2] * x * y)))
 
 
-# Ring sampling of the production sorter (stage2_fast.OAM_KW of the reconstruction code); the paper's sorter
-# keeps r_min and n_theta and extends the rings to R_FULL.
-OAM_KW = dict(l_max=30, r_min=4.0, r_max=39.0, n_r=36, n_theta=256)
+N_THETA = 2048                         # azimuthal samples per ring: 256 aliased the outer rings (sd ~12 % high; check 1 Dec 2026)
 R_FULL = 74.0                          # aperture-plane radius (native px) that covers the whole aperture (rim fit R = 71.3 px)
 
 
 def _sorter(Q, l_max, up, r_max, gauge, astig=True):
     """Aperture-plane stack and oam_spectrum keywords of the corrected sorter (see oam)."""
+    if CODE not in sys.path:
+        sys.path.insert(0, CODE)
+    os.environ.setdefault("FLIP_K", "1")
+    import stage2_fast as s2
     from scatterem.diagnostics.metrics import remove_translation_gauge, to_aperture_plane
     if astig:
         Q = remove_astigmatism(np.asarray(Q))
@@ -152,10 +154,11 @@ def _sorter(Q, l_max, up, r_max, gauge, astig=True):
     if up > 1:
         n = Q.shape[-1]; pad = (n * up - n) // 2
         Q = np.pad(Q, ((0, 0), (pad, pad), (pad, pad)))
-    kw = dict(OAM_KW, l_max=l_max)
+    kw = dict(s2.OAM_KW, l_max=l_max)
     if r_max is not None:                      # rings 1 px apart from r_min to r_max
         kw["r_max"] = float(r_max); kw["n_r"] = int(round(r_max - kw["r_min"])) + 1
     kw["r_min"] *= up; kw["r_max"] *= up
+    kw["n_theta"] = N_THETA
     return to_aperture_plane(Q), kw
 
 
@@ -163,7 +166,7 @@ def oam(Q, l_max=120, up=4, r_max=R_FULL, gauge=True, astig=True):
     """Corrected sorter of the response (scripts/oam_512.py): (ls, P_l) over |l| <= l_max.
 
     Default (the one sorter of all figures): aperture intensity centroid as axis, up-x Fourier interpolation, rings
-    1 px apart from 4 px to R_FULL = 74 px (the whole aperture; rim radius 71.3 px on the native grid), and the
+    1 px apart from 4 px to R_FULL = 74 px, N_THETA = 2048 samples per ring (the whole aperture; rim radius 71.3 px on the native grid), and the
     translation gauge fixed first (real-space intensity centroid moved to the grid centre, remove_translation_gauge).
     astig=True (default) first removes the two-fold astigmatism common to all modes (remove_astigmatism).
     Old window, for comparison only: r_max=None, gauge=False (s2.OAM_KW rings 4..39 px: inner 55% of the radius).

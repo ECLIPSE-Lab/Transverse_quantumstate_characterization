@@ -19,8 +19,8 @@ paper). The reconstruction itself is part of the scatterem package.
 | `fig_objects_native.py` | Fig. 2 and Supplementary Fig. S3 (object phase) |
 | `fig_mode_powers_native.py` | Fig. 3, Supplementary Figs. S4 and S8 (mode powers) |
 | `fig_oam_sorter_native.py`, `oam_centre.py` | Fig. 4 and Supplementary Fig. S5 (OAM sorting, sorting-axis checks) |
-| `fig_coherence_native.py` | Fig. 5 and Supplementary Fig. S6 (coherence envelopes) |
-| `fig_ssnr_native.py` | Fig. 6 and Supplementary Fig. S7 (dose efficiency) |
+| `fig_coherence_native.py` | Supplementary Fig. S6 (coherence envelopes) |
+| `fig_ssnr_native.py` | Fig. 5 and Supplementary Fig. S7 (dose efficiency) |
 | `fig_purity_z42.py`, `table_purity_z42.py` | Supplementary Fig. S9 and Table S3 (purity with bounds) |
 | `fig_probe_native.py` | Supplementary Figs. S1 and S2 (mode galleries) |
 | `movie_rho_native.py` | Supplementary Movie 1 (OAM density matrices) |

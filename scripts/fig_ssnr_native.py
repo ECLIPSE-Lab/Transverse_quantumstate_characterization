@@ -25,6 +25,7 @@ Outputs: ../typst/figures/fig_ssnr_native.{png,pdf}, ssnr_native_numbers.json, s
 Run:  CUDA_VISIBLE_DEVICES="" python fig_ssnr_native.py      (REDO=1 recomputes the cache)
 """
 import json
+from matplotlib.lines import Line2D as _L2D
 import os
 import time
 
@@ -332,8 +333,12 @@ def main():
         ax.axvline(1.0, color="gray", ls=":", lw=1); ax.set_xlim(0, QMAX)
         ax.set_xlabel(r"$q / q_\mathrm{probe}$"); ax.set_ylabel(yl); ax.grid(alpha=0.3)
     ax2.set_ylim(0, 1.02)
-    ax1.legend(loc="upper right", fontsize=8.5); ax3.legend(loc="upper right", fontsize=8.5)
-    ax2.legend(loc="upper right", fontsize=8.5)
+    # thin coloured lines = measured mixed states (reconstructions), one per scan end; say so in the legend
+    meas = _L2D([], [], color=cmap(0.85), lw=1.0, alpha=0.75,
+                  label=r"measured, device inserted (colour: $\langle\ell\rangle$)")
+    for ax in (ax1, ax2, ax3):
+        h, lb = ax.get_legend_handles_labels()
+        ax.legend(handles=[meas] + h, loc="upper right", fontsize=8.5)
     sm = plt.cm.ScalarMappable(cmap=cmap, norm=norm)
     fig.colorbar(sm, ax=[ax2, ax4], label=r"measured mean OAM $\langle\ell\rangle$", fraction=0.08)
     for lab, ax in zip("abcd", (ax1, ax2, ax3, ax4)):
