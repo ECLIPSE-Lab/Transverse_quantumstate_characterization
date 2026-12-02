@@ -52,4 +52,4 @@ The sorter uses `scatterem.diagnostics.metrics` (`oam_spectrum`, `oam_density_ma
 
 ## Licence
 
-To be decided before publication.
+MIT, see `LICENSE`. The scatterem package that the scripts use has its own licence (Apache-2.0).
